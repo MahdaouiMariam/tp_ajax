@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Statistiques COVID-19 par pays</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 30px auto; }
+    select { padding: 10px; font-size: 16px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .card { border: 1px solid #ccc; padding: 15px; border-radius: 8px; margin-top: 20px; }
+    #error { color: red; margin-top: 10px; }
+    img.flag { width: 28px; height: 20px; vertical-align: middle; margin-left: 8px; object-fit: cover; }
+  </style>
+</head>
+<body onload="load_countries()">
+
+  <h1>Statistiques COVID-19 par pays</h1>
+
+  <div class="row">
+    <label for="select_countries">Choisir un pays :</label>
+    <select id="select_countries" onchange="load_data()"></select>
+  </div>
+
+  <div id="error"></div>
+
+  <div id="result" class="card" style="display:none;">
+    <h2>
+      <span id="countryLabel"></span>
+    </h2>
+    <p><strong>Cas totaux :</strong> <span id="cases">0</span></p>
+    <p><strong>Décès :</strong> <span id="deaths">0</span></p>
+    <p><strong>Guérisons :</strong> <span id="recovered">0</span></p>
+  </div>
+
+  <script>
+    // Remplit le <select> avec la liste des pays
+    function load_countries() {
+      fetch("https://disease.sh/v3/covid-19/countries")//url de l'API
+        .then(res => res.json())//CONVERSION EN JSON
+        .then(data => {
+          const countrySelect = document.getElementById("select_countries");//SELECT
+          countrySelect.innerHTML = "";//vider le select
+          data.forEach(c => {
+            const opt = document.createElement("option");
+            opt.value = c.country;              // utilisé dans l'URL
+            opt.textContent = c.country;        // affiché à l'écran
+            countrySelect.appendChild(opt);
+          });
+        })
+        .catch(err => {
+          console.error("Erreur:", err);
+        });
+    }
+
+    // Charge et affiche les stats du pays sélectionné
+    function load_data() {
+      const country = document.getElementById("select_countries").value;
+      const errorDiv = document.getElementById("error");
+      const resultDiv = document.getElementById("result");
+      errorDiv.textContent = "";
+      resultDiv.style.display = "none";
+      const url = "https://disease.sh/v3/covid-19/countries/" + encodeURIComponent(country);
+      fetch(url)
+        .then(response => response.json())
+        .then(data => {
+          document.getElementById("countryLabel").textContent = data.country;
+          document.getElementById("cases").textContent = data.cases;
+          document.getElementById("deaths").textContent = data.deaths;
+          document.getElementById("recovered").textContent = data.recovered;
+          resultDiv.style.display = "block";
+        })
+        .catch(error => {
+          errorDiv.textContent = "Erreur : " + error.message;
+        });
+    }
+  </script>
+
+</body>
+</html>

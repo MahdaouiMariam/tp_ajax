@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <h1>Découvrir AJAX</h1>
+
+    <input type="button" value="Charger les données" onclick="load_data()">
+
+    <label id="result"></label>
+
+    <script>
+        function load_data() {
+            fetch('data.json')
+                .then(response => response.json()) // Convertit la réponse en format JSON
+                .then(data => {
+                    console.log(data)// Affiche les données JSON dans la console
+                    // alert(data.name); 
+                    document.getElementById("result").innerText = "id: " + data.id +
+                        "name:" + data.name +
+                        "age: " + data.age
+                })
+                .catch(error => console.error('Erreur:', error));
+
+        }
+    </script>
+</body>
+
+</html>
